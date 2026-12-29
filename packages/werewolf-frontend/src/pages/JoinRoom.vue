@@ -26,7 +26,7 @@
     </div>
     <Btn
       @click="join"
-      :disabled="isOpeningRoom"
+      :disabled="!backendReady || isOpeningRoom"
       :content="isOpeningRoom ? '正在连接服务器…' : '确认加入'"
     ></Btn>
   </div>
@@ -41,6 +41,7 @@ import Btn from "../components/Btn.vue";
 
 import { password, roomNumber, nickname, join } from "../reactivity/joinRoom";
 import { isOpeningRoom } from "../reactivity/reconnecting";
+import { backendReady } from "../reactivity/backendStatus";
 
 const JoinRoom = defineComponent({
   name: "JoinRoom",
@@ -54,7 +55,7 @@ const JoinRoom = defineComponent({
     if (pw && pw.value) password.value = pw.value;
     if (number && number.value) roomNumber.value = number.value.slice(0, 6);
 
-    return { password, roomNumber, nickname, join, isOpeningRoom };
+    return { password, roomNumber, nickname, join, isOpeningRoom, backendReady };
   },
 });
 

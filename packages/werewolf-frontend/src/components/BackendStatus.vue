@@ -7,8 +7,13 @@
       role="status"
       aria-atomic="true"
       data-testid="backend-status"
-      >{{ status.text }}</span
     >
+      {{ status.text }}
+      <span v-if="status.seconds" class="elapsed" aria-hidden="true">
+        {{ status.seconds }}秒
+      </span>
+      <button v-if="status.retry" type="button" @click="retry">点击重试</button>
+    </span>
   </div>
 </template>
 
@@ -20,7 +25,7 @@ import { useBackendStatus } from "../reactivity/backendStatus";
 export default defineComponent({
   name: "BackendStatus",
   setup() {
-    return { status: useBackendStatus(), isReconnecting };
+    return { ...useBackendStatus(), isReconnecting };
   },
 });
 </script>
@@ -63,6 +68,23 @@ export default defineComponent({
   }
   &.disconnected {
     --signal: #e34b45;
+  }
+  &.idle {
+    --signal: #888;
+  }
+  .elapsed {
+    background: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+  button {
+    border: 0;
+    background: transparent;
+    font: inherit;
+    padding: 0.35rem;
+    margin: -0.35rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
   }
 }
 </style>
