@@ -1,7 +1,10 @@
 <template>
   <div class="wrapper" :class="{ dark: theme === DARK }">
     <div class="main">
-      <router-view></router-view>
+      <router-view
+        v-if="!isRestoring"
+        :inert="isReconnecting || isSyncing"
+      ></router-view>
       <Dialog></Dialog>
       <ReconnectingBanner></ReconnectingBanner>
     </div>
@@ -13,6 +16,11 @@ import { defineComponent } from "vue";
 import { RouterView } from "vue-router";
 
 import { theme, DARK } from "./reactivity/theme";
+import {
+  isRestoring,
+  isReconnecting,
+  isSyncing,
+} from "./reactivity/reconnecting";
 import Dialog from "./components/Dialog.vue";
 import ReconnectingBanner from "./components/ReconnectingBanner.vue";
 
@@ -24,7 +32,7 @@ const Component = defineComponent({
     ReconnectingBanner,
   },
   setup(props) {
-    return { theme, DARK };
+    return { theme, DARK, isRestoring, isReconnecting, isSyncing };
   },
 });
 

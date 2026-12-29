@@ -1,6 +1,7 @@
 import { TokenDef } from "@werewolf/shared";
 
 const KEY = "_werewolf_token_";
+const MAX_AGE = 24 * 60 * 60 * 1000;
 
 export function setToken(ID: string, roomNumber: string) {
   const token: TokenDef = {
@@ -13,21 +14,23 @@ export function setToken(ID: string, roomNumber: string) {
 
 export function getToken(): TokenDef | null {
   try {
-    const str = window.localStorage.getItem(KEY) || "@";
+    const str = window.localStorage.getItem(KEY);
+    if (!str) return null;
     const token = JSON.parse(str) as TokenDef;
     if (
       typeof token.ID === "string" &&
+      token.ID &&
       typeof token.roomNumber === "string" &&
-      typeof token.datetime === "number"
+      /^\d{6}$/.test(token.roomNumber) &&
+      typeof token.datetime === "number" &&
+      Date.now() - token.datetime < MAX_AGE
     ) {
-      const dtDiff = Date.now() - token.datetime;
-      if (dtDiff / 1000 / 3600 / 24 < 1) {
-        return token;
-      } else {
-        // window.localStorage.removeItem(KEY);
-        // TODO remove token
-      }
+      return token;
     }
   } catch (error) {}
   return null;
+}
+
+export function clearToken() {
+  window.localStorage.removeItem(KEY);
 }

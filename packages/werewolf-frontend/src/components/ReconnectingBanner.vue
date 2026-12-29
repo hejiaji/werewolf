@@ -1,8 +1,15 @@
 <template>
   <Transition name="banner">
-    <div v-if="isReconnecting" class="reconnecting-banner">
+    <div
+      v-if="isReconnecting || isRestoring || isSyncing"
+      class="reconnecting-banner"
+      role="status"
+    >
       <span class="spinner"></span>
-      <span>连接已断开，正在重连…</span>
+      <span v-if="isReconnecting">连接已断开，正在重连…</span>
+      <span v-else-if="isRestoring">正在连接房间…</span>
+      <span v-else>正在同步房间…</span>
+      <router-link v-if="isReconnecting" to="/">返回首页</router-link>
     </div>
     <div v-else-if="justReconnected" class="reconnecting-banner success">
       <span class="checkmark">✓</span>
@@ -13,12 +20,17 @@
 
 <script lang="ts">
 import { defineComponent } from "vue";
-import { isReconnecting, justReconnected } from "../reactivity/reconnecting";
+import {
+  isRestoring,
+  isSyncing,
+  isReconnecting,
+  justReconnected,
+} from "../reactivity/reconnecting";
 
 export default defineComponent({
   name: "ReconnectingBanner",
   setup() {
-    return { isReconnecting, justReconnected };
+    return { isRestoring, isSyncing, isReconnecting, justReconnected };
   },
 });
 </script>
@@ -42,6 +54,12 @@ export default defineComponent({
   border-radius: 2rem;
   white-space: nowrap;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+
+  span,
+  a {
+    color: inherit;
+    background: transparent;
+  }
 
   &.success {
     background: rgba(34, 139, 34, 0.85);
@@ -74,7 +92,12 @@ export default defineComponent({
 /* Slide-down / fade transition */
 .banner-enter-active,
 .banner-leave-active {
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+.banner-enter-active:not(.success) {
+  transition-delay: 0.3s;
 }
 .banner-enter-from,
 .banner-leave-to {

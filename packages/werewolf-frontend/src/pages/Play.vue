@@ -50,7 +50,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, onActivated, onMounted, onUnmounted } from "vue";
+import { defineComponent, onMounted, onUnmounted } from "vue";
 
 import PlayerList from "../components/RoomPlayerList.vue";
 import Btn from "../components/Btn.vue";
@@ -63,7 +63,7 @@ import BottomActions from "../components/PlayBottomActions.vue";
 import {
   self,
   character,
-  refresh,
+  updateCountdown,
   players,
   gameStatus,
   date,
@@ -78,12 +78,7 @@ import {
 } from "../reactivity/playPage";
 import { theme } from "../reactivity/theme";
 import { isActing } from "../reactivity/playAction";
-import { joinRoom } from "../socket";
-import { getToken } from "../utils/token";
-import { showDialog } from "../reactivity/dialog";
-import router from "../router";
-import { roomNumber } from "../reactivity/joinRoom";
-import { AUDIO_CATEGORY, playAudio } from "../reactivity/audio";
+import { AUDIO_CATEGORY, loadAudio, playAudio } from "../reactivity/audio";
 
 const Play = defineComponent({
   name: "Play",
@@ -97,37 +92,15 @@ const Play = defineComponent({
     BottomActions,
   },
   setup(props) {
+    let timer: number;
     onMounted(() => {
-      const token = getToken();
-      if (token === null) {
-        showDialog("未加入房间或房间已过期!");
-        router.replace({ name: "home" });
-      } else {
-        roomNumber.value = token.roomNumber;
-        joinRoom(token.roomNumber);
-        refresh();
-      }
-      if (self.value.isCreator) {
+      loadAudio();
+      if (self.value.isCreator && date.value === 0) {
         playAudio(AUDIO_CATEGORY.BG);
       }
+      timer = window.setInterval(updateCountdown, 1000);
     });
-    onActivated(refresh);
-
-    // 设定剩余时间每秒减一
-    let timer: NodeJS.Timeout;
-    let refreshTimer: NodeJS.Timeout;
-    onMounted(() => {
-      timer = setInterval(() => (gameStatusTimeLeft.value -= 1), 1000);
-      if (self.value.isCreator) {
-        refreshTimer = setInterval(() => {
-          refresh();
-        }, 1000 * 600);
-      }
-    });
-    onUnmounted(() => {
-      clearInterval(timer);
-      clearInterval(refreshTimer);
-    });
+    onUnmounted(() => clearInterval(timer));
 
     return {
       players,

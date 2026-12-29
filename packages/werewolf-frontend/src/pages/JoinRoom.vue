@@ -24,7 +24,11 @@
         <input :maxlength="8" type="text" placeholder="" v-model="nickname" />
       </UseBorder>
     </div>
-    <Btn @click="join" content="确认加入"></Btn>
+    <Btn
+      @click="join"
+      :disabled="isOpeningRoom"
+      :content="isOpeningRoom ? '正在连接服务器…' : '确认加入'"
+    ></Btn>
   </div>
 </template>
 
@@ -36,6 +40,7 @@ import UseBorder from "../components/UseBorder.vue";
 import Btn from "../components/Btn.vue";
 
 import { password, roomNumber, nickname, join } from "../reactivity/joinRoom";
+import { isOpeningRoom } from "../reactivity/reconnecting";
 
 const JoinRoom = defineComponent({
   name: "JoinRoom",
@@ -49,7 +54,7 @@ const JoinRoom = defineComponent({
     if (pw && pw.value) password.value = pw.value;
     if (number && number.value) roomNumber.value = number.value.slice(0, 6);
 
-    return { password, roomNumber, nickname, join };
+    return { password, roomNumber, nickname, join, isOpeningRoom };
   },
 });
 

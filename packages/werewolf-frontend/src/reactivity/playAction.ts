@@ -6,7 +6,7 @@ import { gameStatus } from "./game";
 import { gameRestart } from "../http/room";
 import { GameStatus, index, Potion } from "@werewolf/shared";
 
-const resetAct = () => {
+export const resetAct = () => {
   /* reset */
   isActing.value = false;
   potion.value = undefined;

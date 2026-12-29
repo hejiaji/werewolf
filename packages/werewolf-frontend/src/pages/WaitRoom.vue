@@ -29,20 +29,19 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, toRefs, onMounted, computed } from "vue";
+import { defineComponent, onMounted, computed } from "vue";
 
 import RoomPlayerList from "../components/RoomPlayerList.vue";
 import Btn from "../components/Btn.vue";
 import { showDialog } from "../reactivity/dialog";
 import {
   needingCharacters,
-  refresh,
   self,
   players,
   character,
 } from "../reactivity/game";
 import { showCharacter } from "../reactivity/playPage";
-import { gameBegin, initRoom, gameRoleAssign } from "../http/room";
+import { gameBegin, gameRoleAssign } from "../http/room";
 import Character from "../components/PlayCharacter.vue";
 import { loadAudio } from "../reactivity/audio";
 
@@ -53,17 +52,8 @@ const WaitRoom = defineComponent({
     pw: { type: String, required: false },
     number: { type: String, required: true },
   },
-  setup(props) {
-    const { pw, number } = toRefs(props);
-    onMounted(async () => {
-      loadAudio();
-      const res = await initRoom({ roomNumber: number.value });
-      if (res && res.status === 200) {
-        players.value = res.data.players;
-        needingCharacters.value = res.data.needingCharacters;
-      }
-      refresh();
-    });
+  setup() {
+    onMounted(loadAudio);
 
     const playerList = computed(() => {
       return new Array(needingCharacters.value.length).fill(0).map(

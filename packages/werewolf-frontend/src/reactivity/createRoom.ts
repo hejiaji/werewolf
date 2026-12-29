@@ -3,10 +3,8 @@ import { reactive, ref } from "vue";
 
 import { createRoom } from "../http/room";
 import router from "../router";
-import { joinRoom } from "../socket";
 import { setToken } from "../utils/token";
 import { showDialog } from "./dialog";
-import { needingCharacters, players } from "./game";
 import { SetableCharacters } from "@werewolf/shared";
 
 /**
@@ -55,8 +53,6 @@ export async function create() {
       new Array(characters[name]).fill(name),
     );
   });
-  needingCharacters.value = characterNames;
-
   const res = await createRoom({
     characters: characterNames,
     name: nickname.value,
@@ -65,28 +61,14 @@ export async function create() {
 
   if (res && res.status === 200) {
     const data = res.data;
-    /* 通知后端, 在 io 中加入该房间 */
-    joinRoom(data.roomNumber);
+    setToken(data.ID, data.roomNumber);
 
     showDialog("创建成功, 进入等待房间");
     router.push({
       name: "waitRoom",
       query: {
-        pw: password.value,
         number: data.roomNumber,
       },
     });
-    setToken(data.ID, data.roomNumber);
-    players.value = [
-      {
-        index: 1,
-        isAlive: true,
-        name: nickname.value,
-        isSheriff: false,
-        isDying: false,
-        hasVotedAt: [],
-        sheriffVotes: [],
-      },
-    ];
   }
 }

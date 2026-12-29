@@ -108,8 +108,9 @@ export function startCurrentState(
 
   const timeout = TIMEOUT[handler.curStatus];
   // 设置此状态结束的回调
-  clearTimeout(room.timer);
+  room.clearPhaseTimer();
   if (timeout > 0) {
+    room.phaseDeadline = Date.now() + timeout * 1000;
     room.timer = setTimeout(() => {
       handler.endOfState(room, ...extra);
     }, timeout * 1000);

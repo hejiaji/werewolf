@@ -3,6 +3,11 @@
     <img :src="`./assets/werewolf${theme}.svg`" alt="logo" class="logo" />
 
     <div class="title">狼人杀大法官</div>
+    <Btn
+      v-if="savedRoom"
+      @click="$router.push({ name: 'waitRoom', query: { number: savedRoom } })"
+      :content="`返回房间 ${savedRoom}`"
+    ></Btn>
     <Btn @click="$router.push('joinRoom')" content="加入房间"></Btn>
     <Btn @click="$router.push('createRoom')" content="创建房间"></Btn>
     <!--    <Btn @click="$router.push('review')" content="游戏记录"></Btn>-->
@@ -10,17 +15,24 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
+import { defineComponent, ref, onUnmounted } from "vue";
 
 import { theme } from "../reactivity/theme";
+import { getToken } from "../utils/token";
 
 import Btn from "../components/Btn.vue";
 
 const Home = defineComponent({
   name: "Home",
   components: { Btn },
-  setup(props) {
-    return { theme };
+  setup() {
+    const savedRoom = ref(getToken()?.roomNumber);
+    const refreshRoom = () => {
+      savedRoom.value = getToken()?.roomNumber;
+    };
+    window.addEventListener("storage", refreshRoom);
+    onUnmounted(() => window.removeEventListener("storage", refreshRoom));
+    return { theme, savedRoom };
   },
 });
 export default Home;

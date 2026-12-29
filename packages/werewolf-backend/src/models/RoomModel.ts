@@ -6,6 +6,7 @@ import {
   PublicPlayerDef,
   RoomDef,
 } from "@werewolf/shared/ModelDefs";
+import type { GameEndMsg } from "@werewolf/shared/WSMsg/GameEnd";
 import { createError } from "../middleware/handleError";
 import { Player } from "./PlayerModel";
 
@@ -17,12 +18,14 @@ export class Room implements RoomDef {
   currentDay: day = -1; // 狼人杀人时会 ++
   needingCharacters: Character[];
   isFinished = false;
+  winner?: GameEndMsg["winner"];
   gameStatus: GameStatus[] = [GameStatus.WOLF_KILL];
   get curStatus(): GameStatus {
     return this.gameStatus[this.gameStatus.length - 1];
   }
   toFinishPlayers = new Set<index>();
   timer: NodeJS.Timeout;
+  phaseDeadline?: number;
   clearSelfTimer: NodeJS.Timeout;
   /** 死亡结算后的下一个状态 */
   nextStateOfDieCheck: GameStatus;
@@ -114,9 +117,22 @@ export class Room implements RoomDef {
     return !player;
   }
 
+  get remainingSeconds(): number {
+    if (this.phaseDeadline === undefined) return -1;
+    return Math.max(0, Math.ceil((this.phaseDeadline - Date.now()) / 1000));
+  }
+
+  clearPhaseTimer() {
+    clearTimeout(this.timer);
+    this.timer = undefined;
+    this.phaseDeadline = undefined;
+  }
+
   reset() {
+    this.clearPhaseTimer();
     this.currentDay = -1;
     this.isFinished = false;
+    this.winner = undefined;
     this.gameStatus = [GameStatus.WOLF_KILL];
     this.toFinishPlayers = new Set<index>();
     this.nextStateOfDieCheck = undefined;

@@ -1,4 +1,5 @@
 import request from "./_request";
+import { isOpeningRoom } from "../reactivity/reconnecting";
 import {
   CreateRoomRequest,
   CreateRoomResponse,
@@ -16,40 +17,35 @@ import {
   ChangeSeatResponse,
 } from "@werewolf/shared/src/httpMsg/ChangeSeatMsg";
 
-export async function createRoom(
-  data: CreateRoomRequest,
-): Promise<CreateRoomResponse> {
-  const res = (await request({
-    url: "/room/create",
-    method: "POST",
-    data,
-  })) as unknown;
-
-  return res as CreateRoomResponse;
+// A sleeping server may need more than a minute to start. Never replay these POSTs.
+async function openRoom<T>(
+  url: string,
+  data: CreateRoomRequest | JoinRoomRequest,
+) {
+  if (isOpeningRoom.value) return null;
+  isOpeningRoom.value = true;
+  try {
+    return await request<T>({ url, method: "POST", data, timeout: 120000 });
+  } finally {
+    isOpeningRoom.value = false;
+  }
 }
 
-export async function joinRoom(
-  data: JoinRoomRequest,
-): Promise<JoinRoomResponse | null> {
-  const res = (await request({
-    url: "/room/join",
-    method: "POST",
-    data,
-  })) as unknown;
+export function createRoom(data: CreateRoomRequest) {
+  return openRoom<CreateRoomResponse["data"]>("/room/create", data);
+}
 
-  return res as JoinRoomResponse;
+export function joinRoom(data: JoinRoomRequest) {
+  return openRoom<JoinRoomResponse["data"]>("/room/join", data);
 }
 
 export async function initRoom(
   data: InitRoomRequest,
 ): Promise<InitRoomResponse | null> {
-  const res = (await request({
-    url: "/room/init",
-    method: "POST",
-    data,
-  })) as unknown;
-
-  return res as InitRoomResponse;
+  return request<InitRoomResponse["data"]>(
+    { url: "/room/init", method: "POST", data, timeout: 10000 },
+    true,
+  );
 }
 
 export async function changeSeat(
@@ -70,7 +66,7 @@ export async function gameRoleAssign(): Promise<boolean> {
     method: "POST",
   });
 
-  return res.status === 200;
+  return res?.status === 200;
 }
 
 export async function gameBegin(): Promise<boolean> {
@@ -79,7 +75,7 @@ export async function gameBegin(): Promise<boolean> {
     method: "POST",
   });
 
-  return res.status === 200;
+  return res?.status === 200;
 }
 
 export async function gameRestart(): Promise<boolean> {
@@ -88,5 +84,5 @@ export async function gameRestart(): Promise<boolean> {
     method: "POST",
   });
 
-  return res.status === 200;
+  return res?.status === 200;
 }

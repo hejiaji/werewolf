@@ -1,27 +1,10 @@
-import {
-  date,
-  gameStatus,
-  gameStatusTimeLeft,
-  refresh,
-  self,
-} from "../reactivity/game";
+import { self } from "../reactivity/game";
 import { AUDIO_CATEGORY, playAudio, stopBGAudio } from "../reactivity/audio";
-import { GameStatus, TIMEOUT } from "@werewolf/shared";
-import { ChangeStatusMsg } from "@werewolf/shared/src/WSMsg/ChangeStatus";
+import { GameStatus } from "@werewolf/shared";
 import { getFirstNightResult } from "../http/gameGetHint";
 
-/*  */
-
-export default async function changeStatus(msg: ChangeStatusMsg) {
-  // console.log("# changeStatus", { msg });
-  date.value = msg.setDay;
-  gameStatus.value = msg.setStatus;
-
-  gameStatusTimeLeft.value = msg.timeout || TIMEOUT[msg.setStatus];
-
-  await refresh();
-
-  if (msg.setStatus === GameStatus.SHERIFF_ELECT) {
+export default async function changeStatus(status: GameStatus) {
+  if (status === GameStatus.SHERIFF_ELECT) {
     stopBGAudio();
   }
 
@@ -29,15 +12,15 @@ export default async function changeStatus(msg: ChangeStatusMsg) {
     return;
   }
 
-  if (msg.setStatus === GameStatus.WOLF_KILL) {
+  if (status === GameStatus.WOLF_KILL) {
     playAudio(AUDIO_CATEGORY.WOLF);
-  } else if (msg.setStatus === GameStatus.SEER_CHECK) {
+  } else if (status === GameStatus.SEER_CHECK) {
     playAudio(AUDIO_CATEGORY.SEER);
-  } else if (msg.setStatus === GameStatus.WITCH_ACT) {
+  } else if (status === GameStatus.WITCH_ACT) {
     playAudio(AUDIO_CATEGORY.WIZARD);
-  } else if (msg.setStatus === GameStatus.HUNTER_CHECK) {
+  } else if (status === GameStatus.HUNTER_CHECK) {
     playAudio(AUDIO_CATEGORY.HUNTER);
-  } else if (msg.setStatus === GameStatus.SHERIFF_ELECT) {
+  } else if (status === GameStatus.SHERIFF_ELECT) {
     playAudio(AUDIO_CATEGORY.ENDING);
     await getFirstNightResult(false);
   }

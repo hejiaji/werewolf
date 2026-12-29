@@ -32,7 +32,8 @@
     </div>
     <outlined-btn
       @click="create()"
-      content="确认创建"
+      :disabled="isOpeningRoom"
+      :content="isOpeningRoom ? '正在连接服务器…' : '确认创建'"
     ></outlined-btn>
   </div>
 </template>
@@ -51,6 +52,7 @@
     create,
   } from "../reactivity/createRoom";
   import { showDialog } from "../reactivity/dialog";
+  import { isOpeningRoom } from "../reactivity/reconnecting";
 
   const CreateRoom = defineComponent({
     name: "CreateRoom",
@@ -61,6 +63,7 @@
         nickname,
         password,
         create,
+        isOpeningRoom,
         showDialog,
       };
     },

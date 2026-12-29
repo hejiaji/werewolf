@@ -24,6 +24,9 @@ const gameStatus: Middleware = async (ctx, next) => {
       self: { ...curPlayer, isCreator: curPlayer._id === room.creatorID },
       curDay: room.currentDay,
       gameStatus: room.curStatus,
+      needingCharacters: room.needingCharacters,
+      remainingSeconds: room.remainingSeconds,
+      ...(room.isFinished && { winner: room.winner }),
       players: room.isFinished ? room.players : room.choosePublicInfo(),
     },
   };
